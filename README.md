@@ -9,6 +9,20 @@ be anything you type.
 
 ---
 
+## New in 1.1
+
+- **No limits anywhere, big or small.** Health, enchantment levels, potion levels, stack sizes and item counts all go up to 2,147,483,647, and they survive saving and reloading. Traits take any number, including negative ones.
+- **Friendlier editor.** Plain names ("Size", "Jump power", "Hit reach"), a one-line explanation under each, and "(normal: X)" shown next to every setting.
+- **Reset button** on every row puts just that one thing back to normal.
+- **Remembers you.** It reopens on your last tab, page and search. Anything you typed but didn't save is still there.
+- **Huge health works.** The heart bar shrinks to 2 rows and shows the real numbers ("5,000,000 / 5,000,000").
+- **Horses:** tame, saddle, armor (leather to netherite), chest, trust, jump power and speed.
+- **Edits survive death.**
+- **Mining power** now works with any tool, even your hand.
+- **Movement follows size.** Giants walk faster, jump higher and reach farther. You can turn this off in the World tab.
+- **Giants don't lag.** A size-200 player used to cost about 220 ms per server tick; now it costs about 3 ms (normal is about 1 ms).
+- **Mob drops have no cap.** ×1000 drops 1000 times the loot instantly.
+
 ## Opening the editor (no commands needed)
 
 | How | What it edits |
@@ -50,7 +64,7 @@ Everything is saved with the world (`editable.json` in the world folder; mob/pla
 
 ## Install
 1. Install **Fabric Loader** for Minecraft **26.3** and **Fabric API**.
-2. Download `editable-1.0.0.jar` from [Releases](../../releases) and put it in your `mods` folder.
+2. Download `editable-1.1.0.jar` from [Releases](../../releases) and put it in your `mods` folder.
 
 In **singleplayer** it just works. On a **server**, install it on the server too; only operators can edit.
 
