@@ -29,6 +29,7 @@ loom {
 			name "Client Game Test"
 			source sourceSets.gametest
 			vmArg "-Dfabric.client.gametest"
+			if (System.getenv("EDITABLE_PROFILE") != null) vmArg "-XX:StartFlightRecording=filename=rec.jfr,settings=profile,dumponexit=true"
 			runDir "run"
 		}
 	}

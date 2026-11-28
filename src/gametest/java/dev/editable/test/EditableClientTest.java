@@ -233,7 +233,7 @@ public class EditableClientTest implements FabricClientGameTest {
 			long base = sp.getServer().computeOnServer(s -> s.getAverageTickTimeNanos());
 			apply(context, -1, "you", "attr:minecraft:scale", "200");
 			context.waitTicks(100);
-			for (int t = 0; t < 60; t++) { context.runOnClient(mc -> mc.player.setDeltaMovement(1.0, mc.player.getDeltaMovement().y, 0.5)); context.waitTick(); } // walk around
+			for (int t = 0; t < 200; t++) { context.runOnClient(mc -> mc.player.setDeltaMovement(1.0, mc.player.getDeltaMovement().y, 0.5)); context.waitTick(); } // walk around
 			long nanos = sp.getServer().computeOnServer(s -> s.getAverageTickTimeNanos());
 			int fps = context.computeOnClient(mc -> mc.getFps());
 			check("size 200 while walking: server tick " + nanos / 1_000_000.0 + " ms (normal size: " + base / 1_000_000.0 + " ms), client " + fps + " fps",
