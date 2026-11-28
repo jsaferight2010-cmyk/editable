@@ -20,7 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 	/** While a mob is dropping its loot, every dropped stack is multiplied by this. Server thread only. */
-	@Unique public static double editable$dropMultiplier = 1.0;
 
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float editable$damage(float amount, ServerLevel level, DamageSource source) {
@@ -32,12 +31,12 @@ public abstract class LivingEntityMixin {
 
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
 	private void editable$dropsStart(ServerLevel level, DamageSource source, CallbackInfo ci) {
-		editable$dropMultiplier = ((Object) this) instanceof Player ? 1.0 : WorldSettings.INSTANCE.mobDropMultiplier;
+		dev.editable.Drops.multiplier = ((Object) this) instanceof Player ? 1.0 : WorldSettings.INSTANCE.mobDropMultiplier;
 	}
 
 	@Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
 	private void editable$dropsEnd(ServerLevel level, DamageSource source, CallbackInfo ci) {
-		editable$dropMultiplier = 1.0;
+		dev.editable.Drops.multiplier = 1.0;
 	}
 
 	@Inject(method = "onAttributeUpdated", at = @At("TAIL"))

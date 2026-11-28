@@ -15,7 +15,7 @@ public abstract class EntityDropMixin {
 	@ModifyVariable(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/entity/item/ItemEntity;",
 			at = @At("HEAD"), argsOnly = true)
 	private ItemStack editable$multiply(ItemStack stack, ServerLevel level) {
-		double m = LivingEntityMixin.editable$dropMultiplier;
+		double m = dev.editable.Drops.multiplier;
 		if (m == 1.0 || stack.isEmpty()) return stack;
 		double exact = stack.getCount() * m;
 		long n = (long) Math.floor(exact);
