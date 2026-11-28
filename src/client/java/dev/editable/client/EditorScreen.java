@@ -233,7 +233,7 @@ public final class EditorScreen extends Screen {
 			}
 		}
 		if (e.def != null) {
-			Button reset = Button.builder(c("↺", ChatFormatting.AQUA), b -> { st().drafts.remove(dk); send(e.key, e.def); })
+			Button reset = Button.builder(c("Reset", ChatFormatting.AQUA), b -> { st().drafts.remove(dk); send(e.key, e.def); })
 					.pos(resetX, y + 2).size(40, 20).tooltip(Tooltip.create(Component.literal("Back to normal (" + optionLabel(e, e.def) + ")"))).build();
 			reset.active = changed || draft != null;
 			addRenderableWidget(reset);
