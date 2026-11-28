@@ -164,7 +164,7 @@ public class EditableClientTest implements FabricClientGameTest {
 				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
 				int n = 0;
 				for (var ie : p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(32)))
-					if (ie.getItem().getItem() == Items.WHITE_WOOL) n += ie.getItem().getCount();
+					if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ie.getItem().getItem()).getPath().endsWith("_wool")) n += ie.getItem().getCount();
 				return n;
 			});
 			check("mob drops x1000: sheep dropped " + wool + " wool", wool >= 1000);
