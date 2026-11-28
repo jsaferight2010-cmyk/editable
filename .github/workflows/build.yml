@@ -1,0 +1,30 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[discover]')"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { java-version: '25', distribution: 'microsoft' }
+      - run: chmod +x ./gradlew
+      - run: ./gradlew build --stacktrace
+      - name: Boot Minecraft 26.3 with Editable and test every kind of edit
+        run: |
+          set -o pipefail
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'preferredGraphicsBackend:"opengl"\n' > run/options.txt
+          ./gradlew runClientGametest --stacktrace 2>&1 | tee gametest.log
+          grep -E "Editable test|\(Editable\)" gametest.log | head -60
+      - name: Publish jar as a release
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "v1.0.0-build-${{ github.run_number }}" build/libs/editable-1.0.0.jar \
+            --target "${{ github.sha }}" --title "Editable build ${{ github.run_number }}" \
+            --notes "Editable for Minecraft 26.3 Fabric. Put editable-1.0.0.jar in your mods folder (needs Fabric API). Press \` in game or use the Editing Wand." --prerelease

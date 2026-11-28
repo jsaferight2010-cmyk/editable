@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "editable",
+  "version": "${version}",
+  "name": "Editable",
+  "description": "Edit absolutely anything, with no limits: every trait of every mob and player (size, speed, jump, gravity, reach, health, damage... including other mods' attributes), any enchantment at any level, durability, stack size, explosions, damage, XP, hunger, drops, game speed, every gamerule. Press ` or use the Editing Wand.",
+  "authors": ["jsaferight2010-cmyk"],
+  "contact": { "sources": "https://github.com/jsaferight2010-cmyk/editable" },
+  "license": "MIT",
+  "icon": "assets/editable/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.editable.Editable"],
+    "client": ["dev.editable.client.EditableClient"]
+  },
+  "mixins": [
+    "editable.mixins.json",
+    { "config": "editable.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

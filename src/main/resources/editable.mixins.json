@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.editable.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["RangedAttributeMixin", "ServerLevelMixin", "LivingEntityMixin", "ItemStackMixin", "ExperienceOrbMixin", "FoodDataMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
