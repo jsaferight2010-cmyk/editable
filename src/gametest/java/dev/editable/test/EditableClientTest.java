@@ -242,9 +242,15 @@ public class EditableClientTest implements FabricClientGameTest {
 			apply(context, -1, "you", "attr:minecraft:scale", "3");
 			context.waitTicks(20);
 
-			// 6. every tab opens and fills with entries
+			// 6. every tab opens and fills with entries (a fresh zombie, since the giant walked far away)
+			sp.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~3 ~ ~ {NoAI:1b}");
+			context.waitTicks(20);
+			int zid2 = sp.getServer().computeOnServer(s -> {
+				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+				return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e.getType() == EntityTypes.ZOMBIE).get(0).getId();
+			});
 			for (String tab : new String[]{"target", "you", "item", "world", "rules"}) {
-				final int id = tab.equals("target") ? zid : -1;
+				final int id = tab.equals("target") ? zid2 : -1;
 				context.setScreen(() -> new EditorScreen(id, tab));
 				context.runOnClient(mc -> ClientPlayNetworking.send(new EditPayloads.Request(id, tab)));
 				context.waitTicks(15);
