@@ -235,7 +235,7 @@ public final class EditService {
 		list.add(new E("ab:flying", "Flying right now", String.valueOf(a.flying), "bool", G).d(String.valueOf(spectator)).h("Starts or stops flying (needs Can fly)."));
 		list.add(new E("ab:invulnerable", "Can't be hurt", String.valueOf(a.invulnerable), "bool", G).d(String.valueOf(creative || spectator)).h("Nothing can hurt you."));
 		list.add(new E("ab:instabuild", "Instant break and free blocks", String.valueOf(a.instabuild), "bool", G).d(String.valueOf(creative)).h("Break blocks instantly and place blocks without using them up."));
-		list.add(new E("ab:flyspeed", "Flying speed", num(a.getFlyingSpeed()), "num", G).d("0.05").h("How fast you fly. 0.05 is normal."));
+		list.add(new E("ab:flyspeed", "Flying speed", num(a.getFlyingSpeed()), "num", G).d("0.05").h("How fast you fly in the air."));
 		list.add(new E("ab:walkspeed", "Screen zoom when walking", num(a.getWalkingSpeed()), "num", G).d("0.1").h("Changes how zoomed the screen feels. Use Walking speed to really go faster."));
 		list.add(new E("food", "Hunger bar", String.valueOf(p.getFoodData().getFoodLevel()), "int", G).d("20").h("20 is completely full."));
 		list.add(new E("saturation", "Fullness", num(p.getFoodData().getSaturationLevel()), "num", G).d("5").h("Hidden food that keeps your hunger bar from dropping."));
@@ -285,19 +285,18 @@ public final class EditService {
 		String G = "World";
 		list.add(new E("w:sizeAffectsMovement", "Movement follows size", String.valueOf(w.sizeAffectsMovement), "bool", G).d(String.valueOf(n.sizeAffectsMovement))
 				.h("Big things walk faster, jump higher and reach farther. Tiny things the opposite."));
-		list.add(new E("w:explosionSize", "Explosion size", num(w.explosionSize), "num", G).d(num(n.explosionSize)).h("1 is normal. 10 makes huge explosions, 0.1 makes tiny pops."));
+		list.add(new E("w:explosionSize", "Explosion size", num(w.explosionSize), "num", G).d(num(n.explosionSize)).h("10 makes huge explosions, 0.1 makes tiny pops."));
 		list.add(new E("w:explosionFire", "Explosion fire", String.valueOf(w.explosionFire), "choice", G).d("0")
 				.o(new String[][]{{"0", "Normal"}, {"1", "Always makes fire"}, {"2", "Never makes fire"}}).h("Whether explosions set things on fire."));
-		list.add(new E("w:damageToPlayers", "Damage players take", num(w.damageToPlayers), "num", G).d("1").h("1 is normal. 0 means players can't be hurt. 2 is double."));
-		list.add(new E("w:damageToMobs", "Damage mobs take", num(w.damageToMobs), "num", G).d("1").h("1 is normal. 0.5 makes mobs twice as tough."));
-		list.add(new E("w:damageByPlayers", "Damage players deal", num(w.damageByPlayers), "num", G).d("1").h("1 is normal. 10 makes every hit ten times stronger."));
-		list.add(new E("w:durabilityWear", "Tool wear speed", num(w.durabilityWear), "num", G).d("1").h("1 is normal. 0 means tools and armor never break."));
-		list.add(new E("w:xpMultiplier", "XP multiplier", num(w.xpMultiplier), "num", G).d("1").h("1 is normal. 10 gives ten times the XP."));
-		list.add(new E("w:hungerMultiplier", "Hunger speed", num(w.hungerMultiplier), "num", G).d("1").h("1 is normal. 0 means you never get hungry."));
-		list.add(new E("w:mobDropMultiplier", "Mob drops", num(w.mobDropMultiplier), "num", G).d("1").h("1 is normal. 3 gives triple loot. Any amount works."));
-		list.add(new E("w:gameSpeed", "Game speed", num(w.gameSpeed), "num", G).d("20").h("20 is normal. 10 is slow motion, 40 is double speed."));
-		boolean thunder = server.overworld().isThundering(), rain = server.overworld().isRaining();
-		list.add(new E("cmd:weather", "Weather", thunder ? "thunder" : rain ? "rain" : "clear", "choice", G).d("clear")
+		list.add(new E("w:damageToPlayers", "Damage players take", num(w.damageToPlayers), "num", G).d("1").h("0 means players can't be hurt. 2 is double."));
+		list.add(new E("w:damageToMobs", "Damage mobs take", num(w.damageToMobs), "num", G).d("1").h("0.5 makes mobs twice as tough."));
+		list.add(new E("w:damageByPlayers", "Damage players deal", num(w.damageByPlayers), "num", G).d("1").h("10 makes every hit ten times stronger."));
+		list.add(new E("w:durabilityWear", "Tool wear speed", num(w.durabilityWear), "num", G).d("1").h("0 means tools and armor never break."));
+		list.add(new E("w:xpMultiplier", "XP multiplier", num(w.xpMultiplier), "num", G).d("1").h("10 gives ten times the XP."));
+		list.add(new E("w:hungerMultiplier", "Hunger speed", num(w.hungerMultiplier), "num", G).d("1").h("0 means you never get hungry."));
+		list.add(new E("w:mobDropMultiplier", "Mob drops", num(w.mobDropMultiplier), "num", G).d("1").h("3 gives triple loot. Any amount works."));
+		list.add(new E("w:gameSpeed", "Game speed", num(w.gameSpeed), "num", G).d("20").h("10 is slow motion, 40 is double speed."));
+		list.add(new E("cmd:weather", "Weather", "", "choice", G)
 				.o(new String[][]{{"clear", "Sunny"}, {"rain", "Rain"}, {"thunder", "Thunderstorm"}}).h("Click to change the weather."));
 		list.add(new E("cmd:time", "Time of day", "", "choice", G)
 				.o(new String[][]{{"1000", "Morning"}, {"6000", "Noon"}, {"12000", "Sunset"}, {"18000", "Midnight"}}).h("Click to change the time."));

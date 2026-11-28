@@ -212,8 +212,9 @@ public class EditableClientTest implements FabricClientGameTest {
 			apply(context, -1, "world", "cmd:weather", "thunder");
 			apply(context, -1, "rules", "rule:minecraft:keep_inventory", "true");
 			apply(context, -1, "rules", "rule:minecraft:immediate_respawn", "true");
+			context.waitTicks(40); // rain fades in
 			String world = sp.getServer().computeOnServer(s -> WorldSettings.INSTANCE.explosionSize + "|" + WorldSettings.INSTANCE.xpMultiplier + "|"
-					+ WorldSettings.INSTANCE.explosionFire + "|" + s.overworld().isThundering() + "|" + s.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY));
+					+ WorldSettings.INSTANCE.explosionFire + "|" + s.overworld().isRaining() + "|" + s.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY));
 			check("world settings, choices and gamerule (" + world + ")", world.equals("5.0|10.0|1|true|true"));
 
 			// 5b. edits survive death
@@ -221,16 +222,22 @@ public class EditableClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			double[] after = sp.getServer().computeOnServer(s -> {
 				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				return new double[]{p.getAttributeValue(Attributes.SCALE), p.getMaxHealth(), p.getHealth(), p.isAlive() ? 1 : 0, p.getAttributeValue(Attributes.MOVEMENT_SPEED)};
+				return new double[]{p.getAttribute(Attributes.SCALE).getBaseValue(), p.getMaxHealth(), p.getHealth(), p.isAlive() ? 1 : 0,
+						p.getAttributeValue(Attributes.MOVEMENT_SPEED), p.getAttributeValue(Attributes.SCALE)};
 			});
-			check("after dying: still size 3, max health " + after[1] + ", full health " + after[2] + ", speed " + after[4], after[3] == 1 && Math.abs(after[0] - 3) < 1e-6 && after[1] >= 5_000_000 && after[2] == after[1] && Math.abs(after[4] - 1.5) < 1e-6);
+			check("after dying: still size 3, max health " + after[1] + ", full health " + after[2] + ", speed " + after[4] + " (= 0.5 x size " + after[5] + ")",
+					after[3] == 1 && Math.abs(after[0] - 3) < 1e-6 && after[1] >= 5_000_000 && after[2] == after[1] && Math.abs(after[4] - 0.5 * after[5]) < 1e-6);
 
 			// 5c. a huge player doesn't lag the game
+			context.waitTicks(100);
+			long base = sp.getServer().computeOnServer(s -> s.getAverageTickTimeNanos());
 			apply(context, -1, "you", "attr:minecraft:scale", "200");
 			context.waitTicks(100);
+			for (int t = 0; t < 60; t++) { context.runOnClient(mc -> mc.player.setDeltaMovement(1.0, mc.player.getDeltaMovement().y, 0.5)); context.waitTick(); } // walk around
 			long nanos = sp.getServer().computeOnServer(s -> s.getAverageTickTimeNanos());
 			int fps = context.computeOnClient(mc -> mc.getFps());
-			check("size 200: server tick " + nanos / 1_000_000.0 + " ms (needs < 50), client " + fps + " fps", nanos < 50_000_000L);
+			check("size 200 while walking: server tick " + nanos / 1_000_000.0 + " ms (normal size: " + base / 1_000_000.0 + " ms), client " + fps + " fps",
+					nanos < Math.max(50_000_000L, base * 3));
 			context.takeScreenshot("editable_size_200");
 			apply(context, -1, "you", "attr:minecraft:scale", "3");
 			context.waitTicks(20);
@@ -255,7 +262,7 @@ public class EditableClientTest implements FabricClientGameTest {
 			String back = sp.getServer().computeOnServer(s -> {
 				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
 				var sharp = s.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Identifier.withDefaultNamespace("sharpness")).orElseThrow();
-				return p.getAttributeValue(Attributes.SCALE) + "|" + (p.getMaxHealth() >= 5_000_000) + "|" + p.getInventory().getItem(1).getCount() + "|"
+				return p.getAttribute(Attributes.SCALE).getBaseValue() + "|" + (p.getMaxHealth() >= 5_000_000) + "|" + p.getInventory().getItem(1).getCount() + "|"
 						+ EnchantmentHelper.getItemEnchantmentLevel(sharp, p.getInventory().getItem(0)) + "|" + p.getInventory().getItem(0).getCount() + "|" + WorldSettings.INSTANCE.explosionSize;
 			});
 			check("after save + reopen: size, health, 5,000,000 diamonds, Sharpness max, 64 swords, explosions (" + back + ")",

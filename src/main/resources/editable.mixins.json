@@ -20,7 +20,9 @@
     "EntityDropMixin",
     "PlayerMiningMixin",
     "EntityInvoker",
-    "EntityBigMixin"
+    "EntityBigMixin",
+    "PlayerPoseMixin",
+    "ServerMovementMixin"
   ],
   "injectors": {
     "defaultRequire": 1

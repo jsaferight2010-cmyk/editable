@@ -154,7 +154,7 @@ public final class EditorScreen extends Screen {
 		int pages = Math.max(1, (list.size() + perPage - 1) / perPage);
 		setPage(Math.max(0, Math.min(page(), pages - 1)));
 
-		int ctrlW = 150, labelW = w - ctrlW - 8, cx = left + w - ctrlW;
+		int ctrlW = 148, labelW = w - ctrlW - 10, cx = left + w - ctrlW;
 		for (int n = page() * perPage; n < Math.min(list.size(), (page() + 1) * perPage); n++) {
 			Entry e = list.get(n);
 			if (e.header()) {
@@ -184,8 +184,11 @@ public final class EditorScreen extends Screen {
 		String dk = tab + "|" + e.key;
 		String draft = st().drafts.get(dk);
 		boolean changed = e.def != null && !same(e.value, e.def);
-		StringWidget name = new StringWidget(left + 6, y + 3, labelW, 10, c(fit(e.label, labelW), changed ? ChatFormatting.AQUA : ChatFormatting.WHITE), this.font);
-		String sub = draft != null ? "Not saved yet - press the check mark" : (e.def != null ? "Normal: " + optionLabel(e, e.def) + (e.hint != null ? "  -  " + e.hint : "") : Objects.toString(e.hint, ""));
+		String normal = e.def != null ? "  (normal: " + optionLabel(e, e.def) + ")" : "";
+		String shownLabel = fit(e.label, labelW - this.font.width(normal));
+		Component title = c(shownLabel, changed ? ChatFormatting.AQUA : ChatFormatting.WHITE).append(c(normal, ChatFormatting.DARK_GRAY));
+		StringWidget name = new StringWidget(left + 6, y + 3, labelW, 10, title, this.font);
+		String sub = draft != null ? "Not saved yet - press the green check to save" : Objects.toString(e.hint, "");
 		StringWidget hint = new StringWidget(left + 6, y + 14, labelW, 10, c(fit(sub, labelW), draft != null ? ChatFormatting.YELLOW : ChatFormatting.GRAY), this.font);
 		Tooltip tip = Tooltip.create(Component.literal(e.label + (e.hint != null ? "\n" + e.hint : "") + (e.def != null ? "\nNormal: " + optionLabel(e, e.def) : "")));
 		name.setTooltip(tip);
@@ -193,12 +196,12 @@ public final class EditorScreen extends Screen {
 		addRenderableWidget(name);
 		addRenderableWidget(hint);
 
-		int resetX = cx + 128;
+		int resetX = cx + 108;
 		switch (e.type) {
 			case "bool" -> {
 				boolean on = Boolean.parseBoolean(e.value);
 				addRenderableWidget(Button.builder(on ? c("ON", ChatFormatting.GREEN, ChatFormatting.BOLD) : c("OFF", ChatFormatting.RED), b -> send(e.key, String.valueOf(!on)))
-						.pos(cx, y + 2).size(124, 20).tooltip(Tooltip.create(Component.literal(on ? "Click to turn it off" : "Click to turn it on"))).build());
+						.pos(cx, y + 2).size(104, 20).tooltip(Tooltip.create(Component.literal(on ? "Click to turn it off" : "Click to turn it on"))).build());
 			}
 			case "choice" -> {
 				List<String[]> o = e.options;
@@ -211,10 +214,10 @@ public final class EditorScreen extends Screen {
 					st().choice.put(e.key, nx);
 					send(e.key, o.get(nx)[0]);
 					if (indexOf(o, e.value) < 0) rebuildWidgets(); // value the game can't report: show the pick now
-				}).pos(cx, y + 2).size(124, 20).tooltip(Tooltip.create(Component.literal("Click to switch to the next choice"))).build());
+				}).pos(cx, y + 2).size(104, 20).tooltip(Tooltip.create(Component.literal("Click to switch to the next choice"))).build());
 			}
 			default -> {
-				EditBox box = new EditBox(this.font, cx, y + 3, 100, 18, Component.literal(e.label));
+				EditBox box = new EditBox(this.font, cx, y + 3, 80, 18, Component.literal(e.label));
 				box.setMaxLength(4096);
 				box.setValue(draft != null ? draft : e.value);
 				box.moveCursorToStart(false);
@@ -226,12 +229,12 @@ public final class EditorScreen extends Screen {
 				box.setTooltip(Tooltip.create(Component.literal(e.type.equals("text") ? "Type any text" : "Type any number. No limits: tiny, huge or negative.")));
 				addRenderableWidget(box);
 				addRenderableWidget(Button.builder(c("✔", ChatFormatting.GREEN), b -> send(e.key, box.getValue()))
-						.pos(cx + 103, y + 2).size(22, 20).tooltip(Tooltip.create(Component.literal("Save this"))).build());
+						.pos(cx + 82, y + 2).size(22, 20).tooltip(Tooltip.create(Component.literal("Save this"))).build());
 			}
 		}
 		if (e.def != null) {
 			Button reset = Button.builder(c("↺", ChatFormatting.AQUA), b -> { st().drafts.remove(dk); send(e.key, e.def); })
-					.pos(resetX, y + 2).size(22, 20).tooltip(Tooltip.create(Component.literal("Back to normal (" + optionLabel(e, e.def) + ")"))).build();
+					.pos(resetX, y + 2).size(40, 20).tooltip(Tooltip.create(Component.literal("Back to normal (" + optionLabel(e, e.def) + ")"))).build();
 			reset.active = changed || draft != null;
 			addRenderableWidget(reset);
 		}

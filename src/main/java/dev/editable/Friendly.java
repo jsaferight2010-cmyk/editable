@@ -15,13 +15,13 @@ public final class Friendly {
 	private static void a(String id, String name, String hint, String group) { ATTR.put(id, new Info(name, hint, group)); }
 
 	static {
-		a("scale", "Size", "1 is normal. 2 is twice as big, 0.5 is half size.", G_MOVE);
+		a("scale", "Size", "2 is twice as big, 0.5 is half size.", G_MOVE);
 		a("movement_speed", "Walking speed", "How fast you walk. Bigger is faster.", G_MOVE);
 		a("jump_strength", "Jump power", "How high you jump. Bigger jumps higher.", G_MOVE);
 		a("gravity", "Gravity", "How hard you fall. 0 floats, negative falls up!", G_MOVE);
 		a("step_height", "Step-up height", "How tall a step you walk up without jumping.", G_MOVE);
 		a("safe_fall_distance", "Safe fall height", "How many blocks you can fall without getting hurt.", G_MOVE);
-		a("fall_damage_multiplier", "Fall damage", "1 is normal. 0 means falling never hurts.", G_MOVE);
+		a("fall_damage_multiplier", "Fall damage", "0 means falling never hurts. 2 is double.", G_MOVE);
 		a("sneaking_speed", "Sneaking speed", "How fast you move while sneaking.", G_MOVE);
 		a("water_movement_efficiency", "Swimming ease", "How easily you move in water. 1 is like on land.", G_MOVE);
 		a("movement_efficiency", "Speed on slow blocks", "How well you move on soul sand, honey and other slow blocks.", G_MOVE);
