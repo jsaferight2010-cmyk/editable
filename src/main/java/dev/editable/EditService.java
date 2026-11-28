@@ -250,9 +250,21 @@ public final class EditService {
 	private static String rule(String id, String v, MinecraftServer server) {
 		GameRules rules = server.getGameRules();
 		for (GameRule<?> r : rules.availableRules().toList()) {
-			if (r.id().equals(id)) return setRule(rules, r, v, server) ? null : "Bad value for " + id;
+			if (sameRule(r, id)) return setRule(rules, r, v, server) ? null : "Bad value for " + id;
 		}
 		return "Unknown gamerule";
+	}
+
+	/** Accepts "keep_inventory", "keepInventory" and "minecraft:keep_inventory" alike. */
+	private static boolean sameRule(GameRule<?> r, String id) {
+		String want = norm(id);
+		return norm(r.id()).equals(want) || norm(r.getIdentifier().toString()).equals(want) || norm(r.getIdentifier().getPath()).equals(want);
+	}
+
+	private static String norm(String s) {
+		String x = s.toLowerCase(Locale.ROOT);
+		if (x.startsWith("minecraft:")) x = x.substring(10);
+		return x.replace("_", "");
 	}
 
 	private static <T> boolean setRule(GameRules rules, GameRule<T> rule, String v, MinecraftServer server) {
