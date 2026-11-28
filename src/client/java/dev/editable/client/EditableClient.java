@@ -1,6 +1,7 @@
 package dev.editable.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLScancode;
 import dev.editable.ClientBridge;
 import dev.editable.net.EditPayloads;
 import net.fabricmc.api.ClientModInitializer;
@@ -19,7 +20,7 @@ public final class EditableClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		EDIT_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.editable.edit",
-				InputConstants.Type.KEYSYM, InputConstants.KEY_GRAVE, KeyMapping.Category.MISC));
+				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_GRAVE, KeyMapping.Category.MISC));
 
 		ClientBridge.opener = id -> Minecraft.getInstance().execute(() -> open(id));
 
