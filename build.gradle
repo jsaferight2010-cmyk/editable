@@ -6,6 +6,15 @@ base { archivesName = "editable" }
 
 loom {
 	splitEnvironmentSourceSets()
+}
+
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.client.compileClasspath + sourceSets.client.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output + sourceSets.client.runtimeClasspath + sourceSets.client.output
+	}
+}
+loom {
 	mods {
 		"editable" {
 			sourceSet sourceSets.main
@@ -24,12 +33,7 @@ loom {
 	}
 }
 
-sourceSets {
-	gametest {
-		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.client.compileClasspath + sourceSets.client.output
-		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output + sourceSets.client.runtimeClasspath + sourceSets.client.output
-	}
-}
+
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
