@@ -28,6 +28,17 @@ public abstract class EntityBigMixin {
 		cir.setReturnValue(EntityInvoker.editable$collideWithShapes(movement, box, BigEntities.leadingShapes(entity, movement, box, level, entityShapes)));
 	}
 
+	@Inject(method = "collectCollidersIgnoringWorldBorder", at = @At("HEAD"), cancellable = true)
+	private static void editable$fastStepUp(Entity entity, Level level, List<VoxelShape> entityShapes, AABB expanded, CallbackInfoReturnable<List<VoxelShape>> cir) {
+		if (entity != null && BigEntities.isBig(entity.getBoundingBox())) cir.setReturnValue(BigEntities.shapesForExpanded(entity, level, entityShapes, expanded));
+	}
+
+	/** Finding which block a giant stands on scanned the whole area under its feet every tick; the block under its middle is used instead. */
+	@Inject(method = "checkSupportingBlock", at = @At("HEAD"), cancellable = true)
+	private void editable$fastSupport(boolean onGround, Vec3 movement, CallbackInfo ci) {
+		if (BigEntities.isBig(((Entity) (Object) this).getBoundingBox())) ci.cancel();
+	}
+
 	@Inject(method = "getFluidInteractionBox", at = @At("RETURN"), cancellable = true)
 	private void editable$fastFluids(CallbackInfoReturnable<AABB> cir) {
 		AABB b = cir.getReturnValue();
