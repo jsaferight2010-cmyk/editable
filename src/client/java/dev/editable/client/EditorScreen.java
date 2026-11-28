@@ -110,7 +110,7 @@ public final class EditorScreen extends Screen {
 		return out;
 	}
 
-	private static Component c(String s, ChatFormatting... f) { return Component.literal(s).withStyle(f); }
+	private static net.minecraft.network.chat.MutableComponent c(String s, ChatFormatting... f) { return Component.literal(s).withStyle(f); }
 
 	private String fit(String s, int width) {
 		if (this.font.width(s) <= width) return s;
