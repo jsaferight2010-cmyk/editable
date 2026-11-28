@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -77,7 +77,7 @@ public class EditableClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			int zid = sp.getServer().computeOnServer(s -> {
 				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e.getType() == EntityType.ZOMBIE).get(0).getId();
+				return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e.getType() == EntityTypes.ZOMBIE).get(0).getId();
 			});
 			apply(context, zid, "target", "typeattr:minecraft:scale", "4");
 			apply(context, zid, "target", "attr:minecraft:attack_damage", "100");
@@ -86,7 +86,7 @@ public class EditableClientTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			double[] z = sp.getServer().computeOnServer(s -> {
 				ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				var zs = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e.getType() == EntityType.ZOMBIE);
+				var zs = p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), e -> e.getType() == EntityTypes.ZOMBIE);
 				double minScale = 99; for (var e : zs) minScale = Math.min(minScale, e.getAttributeValue(Attributes.SCALE));
 				var first = p.level().getEntity(zid);
 				return new double[]{zs.size(), minScale, ((LivingEntity) first).getAttributeValue(Attributes.ATTACK_DAMAGE), first.hasGlowingTag() ? 1 : 0};
