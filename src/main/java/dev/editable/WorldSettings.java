@@ -30,6 +30,8 @@ public final class WorldSettings {
 	public double hungerMultiplier = 1.0;
 	public double mobDropMultiplier = 1.0;
 	public double gameSpeed = 20.0;
+	/** Size also scales walking speed, jumping, gravity, step height, reach and safe fall height. */
+	public boolean sizeAffectsMovement = true;
 	/** entity type id -> attribute id -> base value, applied to every mob of that type. */
 	public Map<String, Map<String, Double>> typeAttributes = new LinkedHashMap<>();
 

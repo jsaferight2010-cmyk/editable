@@ -2,6 +2,27 @@
   "required": true,
   "package": "dev.editable.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["RangedAttributeMixin", "ServerLevelMixin", "LivingEntityMixin", "ItemStackMixin", "ExperienceOrbMixin", "FoodDataMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "RangedAttributeMixin",
+    "ServerLevelMixin",
+    "LivingEntityMixin",
+    "ItemStackMixin",
+    "ExperienceOrbMixin",
+    "FoodDataMixin",
+    "ExtraCodecsMixin",
+    "ItemEnchantmentsMixin",
+    "ItemEnchantmentsMutableMixin",
+    "MobEffectInstanceMixin",
+    "MobEffectDetailsMixin",
+    "SlotMixin",
+    "InventoryMixin",
+    "ItemStackValidateMixin",
+    "EntityDropMixin",
+    "PlayerMiningMixin",
+    "EntityInvoker",
+    "EntityBigMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

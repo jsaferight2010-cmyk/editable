@@ -22,7 +22,17 @@ jobs:
           mkdir -p run && echo "eula=true" > run/eula.txt
           printf 'version:4896\npreferredGraphicsBackend:"opengl"\n' > run/options.txt
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGametest --stacktrace 2>&1 | tee gametest.log
-          grep -E "Editable test|\(Editable\)" gametest.log | head -60
+          grep -E "Editable test|\(Editable\)" gametest.log | head -80
+      - name: Share test screenshots
+        if: always() && github.event_name == 'push'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for t in $(gh release list --limit 50 --json tagName -q '.[].tagName' | grep '^test-shots-'); do gh release delete "$t" --yes --cleanup-tag || true; done
+          mkdir -p shots; find run -name "*.png" -path "*screenshot*" -exec cp {} shots/ \; || true
+          cp gametest.log shots/ 2>/dev/null || true
+          (cd shots && zip -q -r ../test-shots.zip .) || true
+          gh release create "test-shots-${{ github.run_number }}" test-shots.zip --target "${{ github.sha }}" --prerelease \
+            --title "Test screenshots (build ${{ github.run_number }})" --notes "Automatic test output, not a download." || true
       - name: Boot a dedicated server with Editable
         timeout-minutes: 10
         run: |
@@ -38,6 +48,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           LATEST=""; [ "${{ github.ref_name }}" = "main" ] && LATEST="--latest" || LATEST="--prerelease"
-          gh release create "v1.0.0-build-${{ github.run_number }}" build/libs/editable-1.0.0.jar \
-            --target "${{ github.sha }}" --title "Editable 1.0.0 (build ${{ github.run_number }})" $LATEST \
-            --notes "Editable for Minecraft 26.3 Fabric. Put editable-1.0.0.jar in your mods folder (needs Fabric API). Press \` in game or use the Editing Wand."
+          gh release create "v1.1.0-build-${{ github.run_number }}" build/libs/editable-1.1.0.jar \
+            --target "${{ github.sha }}" --title "Editable 1.1.0 (build ${{ github.run_number }})" $LATEST \
+            --notes "Editable for Minecraft 26.3 Fabric. Put editable-1.1.0.jar in your mods folder (needs Fabric API). Press \` in game or use the Editing Wand."

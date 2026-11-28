@@ -43,8 +43,11 @@ public final class EditableClient implements ClientModInitializer {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		String tab;
+		String last = ClientState.get().lastTab;
+		boolean holding = !mc.player.getMainHandItem().isEmpty() && !(mc.player.getMainHandItem().getItem() instanceof dev.editable.EditWandItem);
 		if (entityId >= 0) tab = "target";
-		else if (!mc.player.getMainHandItem().isEmpty() && !(mc.player.getMainHandItem().getItem() instanceof dev.editable.EditWandItem)) tab = "item";
+		else if (last != null && !last.equals("target") && !(last.equals("item") && !holding)) tab = last; // back where you were
+		else if (holding) tab = "item";
 		else tab = "you";
 		EditorScreen screen = new EditorScreen(entityId, tab);
 		mc.gui.setScreen(screen);

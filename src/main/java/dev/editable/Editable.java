@@ -55,6 +55,7 @@ public final class Editable implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(WorldSettings::load);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> WorldSettings.reset());
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> TypeRules.onLoad(entity));
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.COPY_FROM.register(Respawn::copy);
 
 		// Backup command (you never need it: the key and the wand do everything)
 		CommandRegistrationCallback.EVENT.register((dispatcher, ctx, sel) -> dispatcher.register(Commands.literal("editable")

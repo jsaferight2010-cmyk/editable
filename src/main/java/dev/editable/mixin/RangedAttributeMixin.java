@@ -8,16 +8,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * No limits: Minecraft normally clamps every attribute (size 0.0625-16, max health 1-1024...).
- * We keep any value except NaN/infinity, plus a tiny floor for size so models can't vanish into 0.
+ * No limits, big or small: Minecraft normally clamps every attribute (size 0.0625-16, max health 1-1024...).
+ * Every real number is kept, negative ones too. Only "not a number" and infinity are replaced, because
+ * they break the game's maths, and size can't be exactly 0 (you would stop existing).
  */
 @Mixin(RangedAttribute.class)
 public abstract class RangedAttributeMixin {
 	@Inject(method = "sanitizeValue", at = @At("HEAD"), cancellable = true)
 	private void editable$noLimits(double value, CallbackInfoReturnable<Double> cir) {
 		if (Double.isNaN(value)) { cir.setReturnValue(((Attribute) (Object) this).getDefaultValue()); return; }
-		if (Double.isInfinite(value)) value = value > 0 ? 1.0e9 : -1.0e9;
-		if ("attribute.name.scale".equals(((Attribute) (Object) this).getDescriptionId()) && value < 0.0001) value = 0.0001;
+		if (Double.isInfinite(value)) value = value > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+		if (value == 0 && "attribute.name.scale".equals(((Attribute) (Object) this).getDescriptionId())) value = 1.0E-6;
 		cir.setReturnValue(value);
 	}
 }

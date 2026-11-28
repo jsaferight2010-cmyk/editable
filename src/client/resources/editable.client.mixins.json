@@ -2,6 +2,13 @@
   "required": true,
   "package": "dev.editable.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["KeyboardHandlerMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "KeyboardHandlerMixin",
+    "HudMixin",
+    "ClientLanguageMixin",
+    "ShadowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
