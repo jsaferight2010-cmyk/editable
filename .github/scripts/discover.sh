@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set +e
-MCJ=$(find ~/.gradle/caches .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -iE "merged|client" | grep -v sources | head -1)
-echo "MC jar: $MCJ"
-CP="$MCJ"
+JARS=$(find ~/.gradle/caches/fabric-loom -name "minecraft-*26.3*.jar" 2>/dev/null | grep -v sources)
+echo "MC jars: $JARS"
+CP=$(echo $JARS | tr ' ' ':')
+MCJ=$(echo $JARS | tr ' ' '\n' | grep common | head -1)
 show() { echo; echo "######## $1"; javap -p -cp "$CP" "$1" 2>&1 | grep -E "$2" | head -${3:-60}; }
 show net.minecraft.world.entity.ai.attributes.RangedAttribute "sanitize|min|max|RangedAttribute\("
 show net.minecraft.world.entity.ai.attributes.Attribute "sanitize|getDefault|getDescriptionId|public"
@@ -49,6 +50,6 @@ show 'net.minecraft.world.item.Item$Properties' "setId|stacksTo|rarity|fireResis
 show net.minecraft.world.item.CreativeModeTabs "TOOLS_AND_UTILITIES|OP_BLOCKS|public static final"
 show net.minecraft.world.entity.player.Player "getAbilities|getFoodData|giveExperienceLevels|setExperienceLevels|onUpdateAbilities"
 show net.minecraft.world.entity.player.Abilities "flying|mayfly|invulnerable|instabuild|setFlyingSpeed|setWalkingSpeed|getFlyingSpeed|getWalkingSpeed"
-echo; echo "######## classes with GameRule in name"; unzip -l "$MCJ" | grep -oE "net/minecraft/[^ ]*GameRule[^ ]*\.class" | head -20
-echo; echo "######## classes with ServerExplosion/Explosion"; unzip -l "$MCJ" | grep -oE "net/minecraft/world/level/[^ ]*Explosion[^ $]*\.class" | grep -v '\$' | head
+echo; echo "######## classes with GameRule in name"; for j in $JARS; do unzip -l "$j"; done | grep -oE "net/minecraft/[^ ]*GameRule[^ ]*\.class" | head -20
+echo; echo "######## classes with ServerExplosion/Explosion"; for j in $JARS; do unzip -l "$j"; done | grep -oE "net/minecraft/world/level/[^ ]*Explosion[^ $]*\.class" | grep -v '\$' | head
 show net.minecraft.world.level.ServerExplosion "public ServerExplosion\(|radius|explode\(|fire"
