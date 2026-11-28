@@ -23,6 +23,7 @@ loom {
 		"editable-gametest" { sourceSet sourceSets.gametest }
 	}
 	runs {
+		server { runDir "run-server" }
 		clientGametest {
 			client()
 			name "Client Game Test"

@@ -23,10 +23,21 @@ jobs:
           printf 'version:4896\npreferredGraphicsBackend:"opengl"\n' > run/options.txt
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGametest --stacktrace 2>&1 | tee gametest.log
           grep -E "Editable test|\(Editable\)" gametest.log | head -60
+      - name: Boot a dedicated server with Editable
+        timeout-minutes: 10
+        run: |
+          mkdir -p run-server && echo "eula=true" > run-server/eula.txt
+          printf 'online-mode=false\n' > run-server/server.properties
+          ./gradlew runServer --args="nogui" > server.log 2>&1 &
+          for i in $(seq 1 120); do grep -q "Done (" server.log && break; grep -qE "Exception in server tick loop|Crash report saved|FAILED" server.log && break; sleep 3; done
+          grep -E "Done \(|Editable|ERROR|Exception|Caused by" server.log | grep -v "^\s*at " | head -30
+          pkill -f "net.fabricmc" || true
+          grep -q "Done (" server.log
       - name: Publish jar as a release
         if: github.event_name == 'push'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          LATEST=""; [ "${{ github.ref_name }}" = "main" ] && LATEST="--latest" || LATEST="--prerelease"
           gh release create "v1.0.0-build-${{ github.run_number }}" build/libs/editable-1.0.0.jar \
-            --target "${{ github.sha }}" --title "Editable build ${{ github.run_number }}" \
-            --notes "Editable for Minecraft 26.3 Fabric. Put editable-1.0.0.jar in your mods folder (needs Fabric API). Press \` in game or use the Editing Wand." --prerelease
+            --target "${{ github.sha }}" --title "Editable 1.0.0 (build ${{ github.run_number }})" $LATEST \
+            --notes "Editable for Minecraft 26.3 Fabric. Put editable-1.0.0.jar in your mods folder (needs Fabric API). Press \` in game or use the Editing Wand."
